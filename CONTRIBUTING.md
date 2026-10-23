@@ -2,6 +2,11 @@
 
 `main` always passes CI. All work happens on branches and goes into `main` through a reviewed pull request.
 
+## Tracking work
+- Every task is a GitHub issue. Assign yourself before you start, so nobody duplicates work.
+- The PR description says `Closes #<issue>`, so merging the PR closes the issue.
+- Issues live on the [project board](https://github.com/users/notskamr/projects/2): Todo → In Progress → Done.
+
 ## The loop (every change, every time)
 
 ```bash
