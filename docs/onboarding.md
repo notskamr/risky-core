@@ -95,7 +95,7 @@ Add yourself to the Team table in `README.md`, following the loop in `CONTRIBUTI
 
 | Symptom | Fix |
 |---|---|
-| Tools not found | In the container the prompt says `vscode@`; natively, open a new terminal after `make setup` |
+| Tools not found | Make sure the terminal is inside the container (VS Code shows "Dev Container" or "Codespaces" in the bottom-left corner); natively, open a new terminal after `make setup` |
 | `Bad commit message` | Format is in `CONTRIBUTING.md` |
 | CI fails on fmt-check | `make fmt`, commit, push |
 | `$'\r': command not found` | Windows line endings on an old clone: `git rm --cached -r . && git reset --hard` |
