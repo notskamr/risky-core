@@ -13,7 +13,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Conventional Commit title
         env:
           TITLE: ${{ github.event.pull_request.title }}
@@ -23,10 +23,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # The toolchain is ~1.5 GB: download it once, reuse it until install-tools.sh changes
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/tools
           key: tools-${{ runner.os }}-${{ hashFiles('setup/install-tools.sh') }}
