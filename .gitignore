@@ -1,0 +1,62 @@
+# Build output
+build/
+obj_dir/
+
+# Waveforms
+*.vcd
+*.fst
+*.fst.hier
+*.wlf
+*.vpd
+*.fsdb
+*.shm/
+
+# Icarus Verilog
+*.vvp
+
+# Questa / ModelSim
+work/
+transcript
+modelsim.ini
+vsim.wlf
+
+# VCS
+simv
+simv.daidir/
+csrc/
+ucli.key
+*.vdb/
+
+# Xcelium
+xcelium.d/
+INCA_libs/
+*.history
+
+# Vivado
+.Xil/
+*.jou
+*.log
+*.str
+*.cache/
+*.runs/
+*.hw/
+*.ip_user_files/
+
+# Compiled test programs (RISC-V toolchain)
+*.o
+*.elf
+*.hex
+*.bin
+*.dump
+
+# cocotb / Python
+results.xml
+sim_build/
+__pycache__/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

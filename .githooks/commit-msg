@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Conventional Commits check: <type>(<optional scope>): <summary>
+#   feat(alu): add sra and srai        fix(decoder): sign-extend I-type imm
+# Git runs this on every commit once you've done `make setup` (core.hooksPath = .githooks).
+# CI runs the same file on PR titles, since the squash-merged PR title is what lands on main.
+msg=$(head -n1 "$1")
+types="feat|fix|test|docs|refactor|ci|build|chore"
+
+case "$msg" in Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;; esac
+
+if ! printf '%s' "$msg" | grep -qE "^($types)(\([a-z0-9_-]+\))?!?: [^ ].*$"; then
+  cat >&2 <<EOF
+Bad commit message: "$msg"
+Use: <type>(<scope>): <summary>      e.g. feat(alu): add slt and sltu
+types:  feat (new hardware/feature)  fix (bug)  test (testbenches, sw/ programs)
+        docs  refactor  ci  build (Makefile, setup/)  chore
+scope:  optional, lowercase, usually the module: alu, regfile, decoder, mem, core, fpga
+EOF
+  exit 1
+fi
+if [ ${#msg} -gt 72 ]; then echo "Commit summary is ${#msg} chars; keep it to 72 or fewer." >&2; exit 1; fi

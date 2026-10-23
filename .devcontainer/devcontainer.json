@@ -1,0 +1,15 @@
+// The default environment on every OS: VS Code "Reopen in Container", or GitHub Codespaces.
+// Containers can't reach USB on macOS/Windows, so you flash the board from the host:
+// `make bit` here writes build/<top>.fs into the shared folder, and the host runs openFPGALoader on it
+// (docs/onboarding.md, "The board").
+{
+  "name": "risky-core",
+  "build": { "dockerfile": "Dockerfile", "context": ".." },
+  "postCreateCommand": "git config core.hooksPath .githooks",
+  "customizations": {
+    "vscode": {
+      "extensions": ["CHIPSAlliance.verible", "surfer-project.surfer"],
+      "settings": { "files.eol": "\n" }
+    }
+  }
+}

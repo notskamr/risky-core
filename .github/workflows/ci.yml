@@ -1,0 +1,53 @@
+# Runs on every push and PR: the same checks as `make ci` on your laptop.
+# main is protected, so a PR can only merge when this passes.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  # Squash-merge makes the PR title the commit on main, so the title must be a Conventional Commit
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conventional Commit title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" > title.txt && .githooks/commit-msg title.txt
+
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # The toolchain is ~1.5 GB: download it once, reuse it until install-tools.sh changes
+      - uses: actions/cache@v4
+        with:
+          path: ~/tools
+          key: tools-${{ runner.os }}-${{ hashFiles('setup/install-tools.sh') }}
+
+      - name: Install tools
+        run: |
+          ./setup/install-tools.sh
+          echo "$HOME/tools/bin" >> "$GITHUB_PATH"
+          echo "$HOME/tools/verible/bin" >> "$GITHUB_PATH"
+          echo "$HOME/tools/oss-cad-suite/bin" >> "$GITHUB_PATH"
+
+      # Same checks as `make ci`, as separate steps so the PR page shows which one failed
+      - name: Format check
+        run: make fmt-check
+      - name: Lint
+        run: make lint
+      - name: Testbenches
+        run: make test
+      - name: Show failing testbench logs
+        if: failure()
+        run: tail -n 40 build/*.log 2>/dev/null || true
+      # TOP must match BOARD_TOP in the Makefile
+      - name: FPGA build (synthesis + place & route at 27 MHz)
+        run: make bit TOP=blinky
