@@ -2,6 +2,7 @@
 
 ## RISC-V
 - [CS61C RISC-V reference card](https://cs61c.org/fa26/pdfs/resources/reference-card.pdf): every instruction, format and encoding on one PDF. Keep it open.
+- [CS61C lectures and projects](https://drive.google.com/drive/folders/19nlvj7arGAcou69FuaEuzB3_jFRVhNnF?usp=sharing): taken from Summer/Spring 2023; many helpful lectures, notes, and code snippets.
 - [CS61C notes: RISC-V intro](https://notes.cs61c.org/content/rv-intro/): registers, arithmetic, bitwise and immediate instructions.
 - [CS61C notes: loads and stores](https://notes.cs61c.org/content/rv-data-transfer/rv-load-store): byte/half/word loads, sign vs zero extension.
 - [CS61C notes: machine language](https://notes.cs61c.org/content/rv-isa-formats-i): how [R-type](https://notes.cs61c.org/content/rv-isa-formats-i/r-type) and [I-type](https://notes.cs61c.org/content/rv-isa-formats-i/i-type) instructions are encoded in bits.
