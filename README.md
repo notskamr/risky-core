@@ -43,4 +43,6 @@ make bit TOP=blinky      # build the FPGA bitstream
 
 | Name | GitHub | Owns |
 |---|---|---|
-| Varun Sahni | [@notskamr](https://github.com/notskamr) | |
+| Varun | [@notskamr](https://github.com/notskamr) | ALU |
+| Ethan | [@ethankratochvil](https://github.com/ethankratochvil) | Fetch + Decode |
+| Vikram | [@vik272006](https://github.com/vik272006) | Register Block |
