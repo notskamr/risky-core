@@ -1,13 +1,13 @@
 `default_nettype none
 
-module regfile_tb;
+module reg_file_tb;
   logic clk = 0;
   logic RegWEn;
   logic [4:0] rs1, rs2, rd;
   logic [31:0] wdata, rdata1, rdata2;
   int errors = 0;
 
-  regfile dut (.*);
+  reg_file dut (.*);
 
   always #5 clk = ~clk;
 
