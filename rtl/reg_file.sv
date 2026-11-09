@@ -11,7 +11,7 @@
 //   * Architectural way: program does `addi xN, x0, imm` (decoder I-type + ALU add).
 //   * Sim/bring-up way: set INIT_FILE to a $readmemh file (32 hex words, x0 ignored).
 //     With INIT_FILE = "" all registers start at 0.
-module regfile (
+module reg_file (
     input  logic        clk,
     input  logic        RegWEn,
     input  logic [ 4:0] rs1,
