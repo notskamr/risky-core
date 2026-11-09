@@ -5,11 +5,11 @@ module blinky_tb;
   localparam int DivBits = 4;  // shrink the divider so sim is fast
   localparam int Window = 1 << DivBits;
 
-  logic clk = 1'b0;
+  logic       clk = 1'b0;
   logic [1:0] btn_n = 2'b11;
   logic [5:0] led_n;
   logic [5:0] led;
-  int errors = 0;
+  int         errors = 0;
 
   assign led = ~led_n;
 
