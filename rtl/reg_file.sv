@@ -11,22 +11,20 @@
 //   * Architectural way: program does `addi xN, x0, imm` (decoder I-type + ALU add).
 //   * Sim/bring-up way: set INIT_FILE to a $readmemh file (32 hex words, x0 ignored).
 //     With INIT_FILE = "" all registers start at 0.
-module regfile
-  import datapath_pkg::*;
-#(
+module regfile #(
   parameter string INIT_FILE = ""
 ) (
   input  logic     clk,
   input  logic     RegWEn,
-  input  reg_idx_t rs1,
-  input  reg_idx_t rs2,
-  input  reg_idx_t rd,
-  input  word_t    wdata,
-  output word_t    rdata1,
-  output word_t    rdata2
+  input  logic [4:0] rs1,
+  input  logic [4:0] rs2,
+  input  logic [4:0] rd,
+  input  logic [31:0]    wdata,
+  output logic [31:0]    rdata1,
+  output logic [31:0]    rdata2
 );
-
-  word_t regs [NUM_REGS];
+  localparam int NUM_REGS = 32;
+  logic [31:0] regs [NUM_REGS];
 
   // Power-up state (simulation / FPGA). Avoids X's leaking into the ALU.
   initial begin
