@@ -19,8 +19,8 @@ module reg_file_tb;
   endtask
 
   task automatic write(logic [4:0] r, logic [31:0] d, bit en = 1);
-    rd = r;
-    wdata = d;
+    rd     = r;
+    wdata  = d;
     RegWEn = en;
     @(posedge clk);
     #1;
@@ -29,10 +29,10 @@ module reg_file_tb;
 
   initial begin
     RegWEn = 0;
-    rs1 = 0;
-    rs2 = 0;
-    rd = 0;
-    wdata = 0;
+    rs1    = 0;
+    rs2    = 0;
+    rd     = 0;
+    wdata  = 0;
     #1;
 
     // verify that registers init to 0
@@ -60,9 +60,9 @@ module reg_file_tb;
     #1 check("x0 stays 0", rdata1, 32'h0);
 
     // read during write: old value until edge, new after
-    rs1 = 7;
-    rd = 7;
-    wdata = 32'hCAFE_F00D;
+    rs1    = 7;
+    rd     = 7;
+    wdata  = 32'hCAFE_F00D;
     RegWEn = 1;
     #1;
     check("old value before edge", rdata1, 0);
@@ -72,8 +72,8 @@ module reg_file_tb;
     check("new value after edge", rdata1, 32'hCAFE_F00D);
 
     // write is not level-sensitive: changing wdata between edges doesn't write
-    rd = 8;
-    wdata = 32'h1;
+    rd     = 8;
+    wdata  = 32'h1;
     RegWEn = 0;
     #2;
     wdata = 32'h2;
