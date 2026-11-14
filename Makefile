@@ -63,15 +63,22 @@ serve: sim
 	surver build/$(TOP)_tb.vcd --port 8911 --bind-address 127.0.0.1 --token lab-waves
 
 # ---- code quality -----------------------------------------------------------
+VERIBLE_FMT_FLAGS := \
+	--port_declarations_alignment=align \
+	--formal_parameters_alignment=align \
+	--named_port_alignment=align \
+	--module_net_variable_alignment=align \
+	--assignment_statement_alignment=align
+
 lint:
 	@if [ "$(origin TOP)" = "command line" ]; then mods="$(TOP)"; else mods="$(MODULES)"; fi; \
 	for m in $$mods; do echo "lint $$m"; verilator --lint-only -Wall --top-module $$m $(SRCS) || exit 1; done
 
 fmt:
-	verible-verilog-format --inplace $(SRCS) $(TBS)
+	verible-verilog-format --inplace $(VERIBLE_FMT_FLAGS) $(SRCS) $(TBS)
 
 fmt-check:
-	@for f in $(SRCS) $(TBS); do verible-verilog-format --verify $$f >/dev/null || { echo "needs formatting: $$f (run make fmt)"; exit 1; }; done
+	@for f in $(SRCS) $(TBS); do verible-verilog-format --verify $(VERIBLE_FMT_FLAGS) $$f >/dev/null || { echo "needs formatting: $$f (run make fmt)"; exit 1; }; done
 
 # ---- test programs ----------------------------------------------------------
 hex: $(PROGS)
