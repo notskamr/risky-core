@@ -28,22 +28,22 @@ Rough split: ALU · memory · control unit / decoder. Everyone helps where neede
 |---|---|---|---|
 | `a` | input | 32 | rs1 |
 | `b` | input | 32 | rs2 or the imm (datapath muxes this, not the alu) |
-| `alu_op` | input | 4 | `{inst[30], funct3}` |
+| `alu_op` | input | 4 | `alu_op_t` from `rtl/alu_pkg.sv` |
 | `result` | output | 32 | answer |
 
-We're not doing a shared pkg so `alu_op` is just the instruction bits. The alu decodes them itself:
+`alu_op` comes from the shared type in `rtl/alu_pkg.sv` so both the decoder and ALU can import it as a common mapping. The ALU can then just use the type to run the right operation like in ALUSel from 61c.
 
-| `alu_op` | op | | `alu_op` | op |
-|---|---|---|---|---|
-| `0000` | add | | `0101` | srl |
-| `1000` | sub | | `1101` | sra |
-| `0001` | sll | | `0110` | or |
-| `0010` | slt | | `0111` | and |
-| `0011` | sltu | | `0100` | xor |
+| `alu_op_t` | instructions |
+|---|---|
+| `ALU_ADD` | add, addi (and loads later, for `rs1 + imm`) |
+| `ALU_SUB` | sub |
+| `ALU_SLL` | sll, slli |
+| `ALU_SLT` | slt, slti |
+| `ALU_SLTU` | sltu, sltiu |
+| `ALU_XOR` | xor, xori |
+| `ALU_SRL` | srl, srli |
+| `ALU_SRA` | sra, srai |
+| `ALU_OR` | or, ori |
+| `ALU_AND` | and, andi |
 
-We can pass the whole instruction essentially and then the ALU will figure out which instruction it is from type and opcode:
-- R-type: `{inst[30], funct3}` straight through
-- I-type (addi, xori, etc.): `{1'b0, funct3}` since bit 30 is part of the imm there. **except srai**, send `inst[30]` for that one
-- loads (later, if we have time): send `0000` (add) for `rs1 + imm`, funct3 there is the load width not an alu op
-
-We could reconsider the shared pkg, that way the decoder can just decode directly into an `ALU_OP` constant.
+Some patterns for R-type: bit 30 picks sub vs add and sra vs srl. For I-type bit 30 is part of the imm, so addi should always be `ALU_ADD`. srai is the exception since it still uses bit 30 to tell it apart from srli. Shifts only use the lower 5 bits of b, so the whole imm can be passed for slli/srli/srai.

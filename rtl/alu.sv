@@ -1,36 +1,32 @@
 `default_nettype none
 
-module alu (
-    input  wire  [31:0] a,       // rs1
-    input  wire  [31:0] b,       // rs2 or imm
-    input  wire  [ 3:0] alu_op,  // {inst[30], funct3} from decoder
-    output logic [31:0] result
+module alu
+  import alu_pkg::*;
+(
+    input  wire          [31:0] a,       // rs1
+    input  wire          [31:0] b,       // rs2 or imm
+    input  wire alu_op_t        alu_op,  // from decoder
+    output logic         [31:0] result
 );
 
-  // alu_op = {inst[30], funct3}, see docs/spec.md
-  localparam logic [3:0] OP_ADD = 4'b0000;
-  localparam logic [3:0] OP_SUB = 4'b1000;
-  localparam logic [3:0] OP_SLL = 4'b0001;
-  localparam logic [3:0] OP_XOR = 4'b0100;
-  localparam logic [3:0] OP_SRL = 4'b0101;
-  localparam logic [3:0] OP_SRA = 4'b1101;
-  localparam logic [3:0] OP_OR  = 4'b0110;
-  localparam logic [3:0] OP_AND = 4'b0111;
-  // slt (0010), sltu (0011) later
+  // shifts only use the bottom 5 bits of b, the rest is funct7 for srai
+  logic [4:0] shamt;
+  assign shamt = b[4:0];
 
   always_comb begin
     result = 32'd0;
     case (alu_op)
-      OP_ADD:  result = a + b;
-      OP_SUB:  result = a - b;
-      OP_AND:  result = a & b;
-      OP_OR:   result = a | b;
-      OP_XOR:  result = a ^ b;
-      // TODO shifts
-      OP_SLL:  result = 32'd0;  // todo
-      OP_SRL:  result = 32'd0;  // todo
-      OP_SRA:  result = 32'd0;  // todo needs sign extend
-      default: result = 32'd0;
+      ALU_ADD:  result = a + b;
+      ALU_SUB:  result = a - b;
+      ALU_AND:  result = a & b;
+      ALU_OR:   result = a | b;
+      ALU_XOR:  result = a ^ b;
+      ALU_SLL:  result = a << shamt;
+      ALU_SRL:  result = a >> shamt;
+      ALU_SRA:  result = $signed(a) >>> shamt;
+      ALU_SLT:  result = {31'd0, $signed(a) < $signed(b)};
+      ALU_SLTU: result = {31'd0, a < b};
+      default:  result = 32'd0;
     endcase
   end
 
