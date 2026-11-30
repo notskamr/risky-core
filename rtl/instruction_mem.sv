@@ -2,7 +2,8 @@
 
 // simple instruction memory array
 module instruction_mem #(
-    parameter MEM_SIZE = 256  // can change number of words in imem
+    parameter MEM_SIZE = 256,  // can change number of words in imem
+    parameter string PROG_FILE = "" // hex file containing instructions
 ) (
     /* verilator lint_off UNUSEDSIGNAL */
     input logic [31:0] addr,  // unused bits since we aren't using all 32-bits of space in imem
@@ -16,6 +17,10 @@ module instruction_mem #(
   initial begin
     for (int i = 0; i < MEM_SIZE; i++) begin
       memory[i] = 32'h00000013; // addi x0, x0, 0, which is basically no op so that memory has a default value
+    end
+
+    if (PROG_FILE != "") begin
+      $readmemh(PROG_FILE, memory);
     end
   end
 
