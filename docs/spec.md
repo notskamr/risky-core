@@ -21,3 +21,29 @@ Rough split: ALU · memory · control unit / decoder. Everyone helps where neede
 
 ## Design
 <!-- Fill in as we decide: microarchitecture, modules and their interfaces, memory, verification plan. -->
+
+### ALU
+
+| port | type | width | why |
+|---|---|---|---|
+| `a` | input | 32 | rs1 |
+| `b` | input | 32 | rs2 or the imm (datapath muxes this, not the alu) |
+| `alu_op` | input | 4 | `alu_op_t` from `rtl/alu_pkg.sv` |
+| `result` | output | 32 | answer |
+
+`alu_op` comes from the shared type in `rtl/alu_pkg.sv` so both the decoder and ALU can import it as a common mapping. The ALU can then just use the type to run the right operation like in ALUSel from 61c.
+
+| `alu_op_t` | instructions |
+|---|---|
+| `ALU_ADD` | add, addi (and loads later, for `rs1 + imm`) |
+| `ALU_SUB` | sub |
+| `ALU_SLL` | sll, slli |
+| `ALU_SLT` | slt, slti |
+| `ALU_SLTU` | sltu, sltiu |
+| `ALU_XOR` | xor, xori |
+| `ALU_SRL` | srl, srli |
+| `ALU_SRA` | sra, srai |
+| `ALU_OR` | or, ori |
+| `ALU_AND` | and, andi |
+
+Some patterns for R-type: bit 30 picks sub vs add and sra vs srl. For I-type bit 30 is part of the imm, so addi should always be `ALU_ADD`. srai is the exception since it still uses bit 30 to tell it apart from srli. Shifts only use the lower 5 bits of b, so the whole imm can be passed for slli/srli/srai.
