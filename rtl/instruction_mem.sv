@@ -2,11 +2,11 @@
 
 // simple instruction memory array
 module instruction_mem #(
-    parameter MEM_SIZE = 256,  // can change number of words in imem
-    parameter string PROG_FILE = "" // hex file containing instructions
+    parameter        MEM_SIZE  = 256,  // can change number of words in imem
+    parameter string PROG_FILE = ""    // hex file containing instructions
 ) (
     /* verilator lint_off UNUSEDSIGNAL */
-    input logic [31:0] addr,  // unused bits since we aren't using all 32-bits of space in imem
+    input  logic [31:0] addr,     // unused bits since we aren't using all 32-bits of space in imem
     /* verilator lint_on UNUSEDSIGNAL */
     output logic [31:0] data_out
 );

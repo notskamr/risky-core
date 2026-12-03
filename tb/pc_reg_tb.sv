@@ -8,9 +8,9 @@ module pc_reg_tb;
   int errors = 0;
 
   pc_reg DUT (
-      .clk(clk),
-      .rst_n(rst_n),
-      .pc_in(pc_in),
+      .clk   (clk),
+      .rst_n (rst_n),
+      .pc_in (pc_in),
       .pc_out(pc_out)
   );
 

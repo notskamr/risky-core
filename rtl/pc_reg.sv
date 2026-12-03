@@ -3,9 +3,9 @@
 // program counter register; sets next pc value
 // assumes pc will always increment sequentially
 module pc_reg (
-    input logic clk,
-    input logic rst_n,
-    input logic [31:0] pc_in,
+    input  logic        clk,
+    input  logic        rst_n,
+    input  logic [31:0] pc_in,
     output logic [31:0] pc_out
 );
 

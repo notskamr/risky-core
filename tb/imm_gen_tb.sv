@@ -4,7 +4,7 @@ module imm_gen_tb;
 
   logic [11:0] immediate;
   logic [31:0] imm_ext;
-  int errors = 0;
+  int          errors = 0;
 
   imm_gen DUT (
       .immediate(immediate),
