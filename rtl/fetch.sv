@@ -1,6 +1,9 @@
 `default_nettype none
 
-module fetch (
+module fetch #(
+    parameter PROG_FILE = "",
+    parameter MEM_SIZE  = 256
+) (
     input  logic        clk,          // clock signal for pc_reg
     input  logic        rst_n,        // reset for pc_reg
     output logic [31:0] instruction,  // instruction to send to decode
@@ -17,7 +20,10 @@ module fetch (
       .pc_out(pc_out)
   );
 
-  instruction_mem imem (
+  instruction_mem #(
+      .MEM_SIZE (MEM_SIZE),
+      .PROG_FILE(PROG_FILE)
+  ) imem (
       .addr    (pc_out),
       .data_out(instruction)
   );
