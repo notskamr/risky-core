@@ -47,3 +47,22 @@ Rough split: ALU · memory · control unit / decoder. Everyone helps where neede
 | `ALU_AND` | and, andi |
 
 Some patterns for R-type: bit 30 picks sub vs add and sra vs srl. For I-type bit 30 is part of the imm, so addi should always be `ALU_ADD`. srai is the exception since it still uses bit 30 to tell it apart from srli. Shifts only use the lower 5 bits of b, so the whole imm can be passed for slli/srli/srai.
+
+### Core
+
+`rtl/core.sv` wires the single-cycle datapath together: `fetch` -> `decode` (with `reg_file`) -> `alu_b` mux -> `alu` -> back to `reg_file`.
+
+| port / param | type | width | why |
+|---|---|---|---|
+| `MEM_SIZE` | param | int | imem size in words (default 256) |
+| `PROG_FILE` | param | string | hex file passed down to `instruction_mem` |
+| `clk` | input | 1 | clock |
+| `rst_n` | input | 1 | active-low sync reset |
+| `pc` | output | 32 | current pc |
+| `alu_result` | output | 32 | alu output, also feeds reg_file writeback since there's no dmem yet |
+
+TODO (#2): once `feat/fetch-decode` lands, `decode` needs to import `alu_pkg` (`alu_op_t`) and wire `reg_file` with `RegWEn` gated by `rst_n`, and `fetch` needs to forward `MEM_SIZE` and untyped `parameter PROG_FILE = ""`.
+
+### FPGA Top & UART
+
+`rtl/fpga_top.sv` wraps `core` for the Tang Nano 9K at 27 MHz. S1 (`btn_n[0]`) resets the core and S2 (`btn_n[1]`) steps one instruction at a time, showing `alu_result[5:0]` on `led_n[5:0]` and sending `PC=xxxxxxxx ALU=xxxxxxxx\r\n` over `uart_tx` (pin 17, 115200 8N1 via `rtl/uart_tx.sv`).
