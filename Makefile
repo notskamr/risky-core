@@ -27,9 +27,9 @@ help:
 	@echo "  make lint  [TOP=alu]    verilator -Wall on one module, or on all of rtl/"
 	@echo "  make fmt                format all .sv files in place (do this before committing)"
 	@echo "  make hex                assemble sw/*.s into build/sw/*.hex (+ .dump disassembly)"
-	@echo "  make bit   TOP=blinky   synthesize + place + route -> build/blinky.fs"
-	@echo "  make prog  TOP=blinky   load onto the board (until power-off)"
-	@echo "  make flash TOP=blinky   write to the board's flash (survives power-off)"
+	@echo "  make bit   TOP=blinky   synthesize + place + route -> build/blinky.fs (optional PROG=<sw>)"
+	@echo "  make prog  TOP=blinky   load onto the board (until power-off) (optional PROG=<sw>)"
+	@echo "  make flash TOP=blinky   write to the board's flash (survives power-off) (optional PROG=<sw>)"
 	@echo "  make ci                 everything CI checks, locally"
 	@echo "  make slides             build presentation/slides.pdf (needs tectonic)"
 
@@ -91,30 +91,33 @@ build/sw/%.hex: sw/%.s
 	riscv64-elf-objcopy -O verilog --verilog-data-width=4 build/sw/$*.elf $@
 
 # ---- FPGA: yosys + slang SV frontend (synth) -> nextpnr (place & route) -> gowin_pack (bitstream) -> openFPGALoader
-build/$(TOP).json: $(SRCS) $(PROGS)
+BIT_NAME := $(if $(PROG),$(TOP)_$(PROG),$(TOP))
+SLANG_G  := $(if $(PROG),-G PROG_FILE="build/sw/$(PROG).hex")
+
+build/$(BIT_NAME).json: $(SRCS) $(PROGS)
 	@mkdir -p build
-	yosys -m slang -q -l build/$(TOP)_yosys.log -p "read_slang $(SRCS) --top $(TOP); synth_gowin -top $(TOP) -json $@"
-	@grep -A30 "Printing statistics" build/$(TOP)_yosys.log | tail -25 || true
+	yosys -m slang -q -l build/$(BIT_NAME)_yosys.log -p 'read_slang $(SRCS) --top $(TOP) $(SLANG_G); synth_gowin -top $(TOP) -json $@'
+	@grep -A30 "Printing statistics" build/$(BIT_NAME)_yosys.log | tail -25 || true
 
-build/$(TOP)_pnr.json: build/$(TOP).json $(CST)
+build/$(BIT_NAME)_pnr.json: build/$(BIT_NAME).json $(CST)
 	nextpnr-himbaechel -q --json $< --write $@ --device $(DEVICE) --freq 27 \
-		--vopt family=$(FAMILY) --vopt cst=$(CST) -l build/$(TOP)_pnr.log
-	@grep -E "Max frequency|_LUT|_DFF|ALU" build/$(TOP)_pnr.log | tail -8 || true
+		--vopt family=$(FAMILY) --vopt cst=$(CST) -l build/$(BIT_NAME)_pnr.log
+	@grep -E "Max frequency|_LUT|_DFF|ALU" build/$(BIT_NAME)_pnr.log | tail -8 || true
 
-build/$(TOP).fs: build/$(TOP)_pnr.json
+build/$(BIT_NAME).fs: build/$(BIT_NAME)_pnr.json
 	gowin_pack -d $(FAMILY) -o $@ $<
 
-bit: build/$(TOP).fs
+bit: build/$(BIT_NAME).fs
 
-prog: build/$(TOP).fs
+prog: build/$(BIT_NAME).fs
 	openFPGALoader -b tangnano9k $<
 
-flash: build/$(TOP).fs
+flash: build/$(BIT_NAME).fs
 	openFPGALoader -b tangnano9k -f $<
 
 # ---- everything CI checks ---------------------------------------------------
 # The module that goes on the board; becomes fpga_top once the core exists (also change it in ci.yml)
-BOARD_TOP ?= blinky
+BOARD_TOP ?= fpga_top
 ci: fmt-check lint test
 	$(MAKE) bit TOP=$(BOARD_TOP)
 

@@ -4,6 +4,7 @@ module decode_tb;
   import alu_pkg::*;
 
   logic        clk = 1'b0;
+  logic        rst_n = 1'b1;
   logic [31:0] instr = '0;
   logic [31:0] wdata = '0;
   logic [31:0] rdata1, rdata2, imm_ext;
@@ -66,6 +67,12 @@ module decode_tb;
     instr = make_r(7'h20, 5'd2, 5'd1, 3'b111, 5'd1);  // illegal R-type, must not overwrite x1
     wdata = 32'hBAD0_BAD0;
     @(negedge clk);
+
+    rst_n = 1'b0;
+    instr = make_i(12'd0, 5'd0, 3'b000, 5'd1);  // reset held, must not overwrite x1
+    wdata = 32'hBAD0_BAD0;
+    @(negedge clk);
+    rst_n = 1'b1;
 
     instr = make_r(7'h00, 5'd2, 5'd1, 3'b000, 5'd0);  // read rs1=x1, rs2=x2
     wdata = '0;

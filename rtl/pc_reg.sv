@@ -9,8 +9,8 @@ module pc_reg (
     output logic [31:0] pc_out
 );
 
-  always_ff @(posedge clk, negedge rst_n) begin
-    if (~rst_n) begin
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
       pc_out <= 32'h00000000;
     end else begin
       pc_out <= pc_in;

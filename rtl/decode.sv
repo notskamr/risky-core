@@ -5,6 +5,7 @@ module decode
 (
     input  logic    [31:0] instr,    // from fetch
     input  logic           clk,
+    input  logic           rst_n,
     input  logic    [31:0] wdata,    // from alu to go in rd
     output logic    [31:0] rdata1,   // from rs1
     output logic    [31:0] rdata2,   // from rs2
@@ -35,7 +36,7 @@ module decode
 
   reg_file rf (
       .*,
-      .RegWEn(reg_wen)
+      .RegWEn(reg_wen & rst_n)
   );
 
   always_comb begin
