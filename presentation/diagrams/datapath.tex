@@ -1,0 +1,98 @@
+% Single-cycle RV32I datapath (R-type + I-type ALU ops). Drawn at 1:1, no scaling.
+\begin{tikzpicture}[
+    >={Latex[length=4pt]},
+    bus/.style={draw=ink, line width=0.8pt},
+    ctrl/.style={draw=ctrlblue, line width=0.8pt},
+    blk/.style={draw=ink, line width=0.8pt},
+    name/.style={font=\footnotesize\bfseries, text=ink},
+    port/.style={font=\tiny\ttfamily, text=muted, inner sep=1pt},
+    sig/.style={font=\scriptsize\ttfamily, text=ink, inner sep=1.5pt},
+    csig/.style={font=\scriptsize\ttfamily, text=ctrlblue, inner sep=1.5pt},
+    dot/.style={circle, fill=ink, inner sep=0pt, minimum size=3pt},
+  ]
+  \newcommand{\clk}[2]{\draw[ink, line width=0.6pt] (#1-0.12,#2) -- (#1,#2+0.16) -- (#1+0.12,#2);}
+
+  % ---- PC and +4 ----
+  \draw[blk] (0.4,2.1) rectangle (1.2,3.3);
+  \node[name] at (0.8,2.75) {PC};
+  \clk{0.8}{2.1}
+  \draw[blk] (0.45,3.95) rectangle (1.15,4.45);
+  \node[name] at (0.8,4.2) {+4};
+
+  % ---- IMEM ----
+  \draw[blk] (2.2,1.8) rectangle (3.6,3.6);
+  \node[name] at (2.9,2.95) {IMEM};
+  \node[port, anchor=west] at (2.2,2.5) {addr};
+  \node[port, anchor=east] at (3.6,2.5) {inst};
+
+  % ---- Control ----
+  \draw[ctrl] (5.9,4.55) rectangle (8.7,5.45);
+  \node[font=\footnotesize\bfseries, text=ctrlblue] at (7.3,5.15) {Control};
+  \node[port] at (7.3,4.8) {opcode, funct3, inst[30]};
+
+  % ---- Register file ----
+  \draw[blk] (6.2,1.5) rectangle (8.4,3.6);
+  \node[name] at (7.45,2.7) {RegFile};
+  \node[port, anchor=west] at (6.2,3.2) {rs1};
+  \node[port, anchor=west] at (6.2,2.7) {rs2};
+  \node[port, anchor=west] at (6.2,2.2) {rd};
+  \node[port, anchor=west] at (6.2,1.8) {wdata};
+  \node[port, anchor=east] at (8.4,3.2) {rd1};
+  \node[port, anchor=east] at (8.4,2.2) {rd2};
+  \clk{7.3}{1.5}
+
+  % ---- ImmGen ----
+  \draw[blk] (6.2,0.3) rectangle (8.4,0.9);
+  \node[name] at (7.3,0.6) {ImmGen};
+
+  % ---- ALU-B mux ----
+  \draw[blk] (9.6,2.6) -- (10.0,2.4) -- (10.0,1.0) -- (9.6,0.8) -- cycle;
+  \node[port] at (9.75,2.2) {0};
+  \node[port] at (9.75,1.4) {1};
+
+  % ---- ALU ----
+  \draw[blk] (10.8,3.8) -- (11.9,3.2) -- (11.9,1.8) -- (10.8,1.2)
+             -- (10.8,2.25) -- (11.05,2.5) -- (10.8,2.75) -- cycle;
+  \node[name] at (11.5,2.5) {ALU};
+
+  % ================= datapath =================
+  % PC -> IMEM, PC + 4 loop
+  \draw[bus, ->] (1.2,2.7) -- (2.2,2.7);
+  \node[dot] at (1.6,2.7) {};
+  \draw[bus, ->] (1.6,2.7) -- (1.6,4.2) -- (1.15,4.2);
+  \draw[bus, ->] (0.45,4.2) -- (0.0,4.2) -- (0.0,2.7) -- (0.4,2.7);
+  \node[sig, below] at (1.9,2.7) {pc};
+
+  % instruction bus and fields
+  \draw[bus] (3.6,2.7) -- (4.6,2.7);
+  \node[sig, above] at (4.1,2.7) {inst};
+  \draw[bus] (4.6,0.6) -- (4.6,5.0);
+  \foreach \y in {2.7,3.2,2.2} \node[dot] at (4.6,\y) {};
+  \draw[bus, ->] (4.6,5.0) -- (5.9,5.0);
+  \draw[bus, ->] (4.6,3.2) -- (6.2,3.2);  \node[port, above] at (5.4,3.2) {[19:15]};
+  \draw[bus, ->] (4.6,2.7) -- (6.2,2.7);  \node[port, above] at (5.4,2.7) {[24:20]};
+  \draw[bus, ->] (4.6,2.2) -- (6.2,2.2);  \node[port, above] at (5.4,2.2) {[11:7]};
+  \draw[bus, ->] (4.6,0.6) -- (6.2,0.6);  \node[port, above] at (5.4,0.6) {[31:20]};
+
+  % operands
+  \draw[bus, ->] (8.4,3.2) -- (10.8,3.2);
+  \draw[bus, ->] (8.4,2.2) -- (9.6,2.2);
+  \draw[bus, ->] (8.4,0.6) -- (9.2,0.6) -- (9.2,1.4) -- (9.6,1.4);
+  \node[sig, below] at (8.8,0.6) {imm};
+  \draw[bus, ->] (10.0,1.7) -- (10.8,1.7);
+
+  % result + writeback
+  \draw[bus, ->] (11.9,2.5) -- (13.7,2.5);
+  \node[sig, above] at (13.0,2.5) {alu\_result};
+  \node[dot] at (12.5,2.5) {};
+  \draw[bus, ->] (12.5,2.5) -- (12.5,-0.1) -- (5.6,-0.1) -- (5.6,1.8) -- (6.2,1.8);
+
+  % ================= control =================
+  \draw[ctrl, ->] (7.3,4.55) -- (7.3,3.6);
+  \node[csig, right] at (7.3,4.1) {reg\_wen};
+  \draw[ctrl, ->] (8.7,4.8) -- (9.8,4.8) -- (9.8,2.5);
+  \node[csig, right] at (9.8,4.0) {alu\_src};
+  \draw[ctrl, ->] (8.7,5.2) -- (11.35,5.2) -- (11.35,3.5);
+  \node[csig, right] at (11.35,4.4) {alu\_op};
+
+\end{tikzpicture}

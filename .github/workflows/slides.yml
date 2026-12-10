@@ -1,0 +1,88 @@
+# Builds presentation/slides.pdf (`make slides`) whenever presentation/ changes,
+# uploads the PDF as a workflow artifact, and publishes it to GitHub Pages on main.
+name: slides
+on:
+  push:
+    paths:
+      - 'presentation/**'
+      - '.github/workflows/slides.yml'
+      - 'Makefile'
+  pull_request:
+    paths:
+      - 'presentation/**'
+      - '.github/workflows/slides.yml'
+      - 'Makefile'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache Tectonic bundle
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-${{ runner.os }}-v1
+
+      - name: Install Tectonic
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          mv tectonic "$HOME/.local/bin/tectonic"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build slides.pdf
+        run: make slides
+
+      - name: Upload slides.pdf artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: risky-core-slides
+          path: presentation/slides.pdf
+          retention-days: 30
+
+      - name: Configure Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Stage Pages site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p _site
+          cp presentation/slides.pdf _site/slides.pdf
+          cat <<'EOF' > _site/index.html
+          <!doctype html>
+          <meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=slides.pdf">
+          <title>risky-core slides</title>
+          <p><a href="slides.pdf">Open slides.pdf</a></p>
+          EOF
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
