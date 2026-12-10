@@ -17,8 +17,6 @@ module core #(
   logic           alu_src;
   logic    [31:0] alu_b;
 
-  // TODO(#2): fetch needs MEM_SIZE + untyped PROG_FILE (iverilog rejects `parameter string`),
-  // pc_reg needs sync reset
   fetch #(
       .MEM_SIZE (MEM_SIZE),
       .PROG_FILE(PROG_FILE)
@@ -29,17 +27,16 @@ module core #(
       .pc_out     (pc)
   );
 
-  // TODO(#2): decode needs alu_pkg (alu_op_t) and reg_file rf with RegWEn gated by rst_n
   decode u_decode (
-      .instr    (instr),
-      .clk      (clk),
-      .rst_n    (rst_n),
-      .wdata    (alu_result),  // no dmem yet
-      .reg_data1(reg_data1),
-      .reg_data2(reg_data2),
-      .imm_ext  (imm_ext),
-      .alu_op   (alu_op),
-      .alu_src  (alu_src)
+      .instr  (instr),
+      .clk    (clk),
+      .rst_n  (rst_n),
+      .wdata  (alu_result),  // no dmem yet
+      .rdata1 (reg_data1),
+      .rdata2 (reg_data2),
+      .imm_ext(imm_ext),
+      .alu_op (alu_op),
+      .alu_src(alu_src)
   );
 
   assign alu_b = alu_src ? imm_ext : reg_data2;

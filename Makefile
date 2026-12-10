@@ -117,7 +117,7 @@ flash: build/$(BIT_NAME).fs
 
 # ---- everything CI checks ---------------------------------------------------
 # The module that goes on the board; becomes fpga_top once the core exists (also change it in ci.yml)
-BOARD_TOP ?= blinky
+BOARD_TOP ?= fpga_top
 ci: fmt-check lint test
 	$(MAKE) bit TOP=$(BOARD_TOP)
 

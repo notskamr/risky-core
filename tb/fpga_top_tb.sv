@@ -1,6 +1,5 @@
 `default_nettype none
 
-// TODO(#2): needs fetch + decode in main
 module fpga_top_tb;
 
   localparam int ClkHz = 100;

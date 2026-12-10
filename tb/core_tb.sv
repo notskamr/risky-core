@@ -1,6 +1,5 @@
 `default_nettype none
 
-// TODO(#2): needs fetch + decode in main
 module core_tb;
 
   localparam int ProgLen = 37;
