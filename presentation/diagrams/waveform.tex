@@ -1,0 +1,76 @@
+% Clean, minimal cycle-accurate waveform extracted from build/core_tb.vcd (sw/core_test.s)
+\begin{tikzpicture}[
+    scale=0.9,
+    transform shape,
+    siglbl/.style={font=\scriptsize\ttfamily, text=muted, anchor=east},
+    valtxt/.style={font=\tiny\ttfamily, text=ink},
+    bwave/.style={draw=ink!55!canvas, fill=surface, line width=0.8pt},
+    cwave/.style={draw=ctrlblue!80, fill=surface, line width=0.8pt},
+    gwave/.style={draw=passgreen!85, fill=surface, line width=0.85pt},
+  ]
+
+  % Vertical cycle grid
+  \foreach \i in {0,1,2,3,4,5,6} {
+    \draw[draw=rule, line width=0.45pt, dashed] (2*\i,-3.90) -- (2*\i,0.92);
+  }
+  % Subtle reset shading
+  \fill[warn!10!canvas] (0,-3.90) rectangle (2,0.92);
+
+  % Cycle labels
+  \node[font=\tiny\bfseries, text=warn] at (1.0,1.12) {RESET (rst\_n=0)};
+  \node[font=\tiny\ttfamily, text=ink] at (3.0,1.12) {addi x1,x1,5};
+  \node[font=\tiny\ttfamily, text=ink] at (5.0,1.12) {addi x2,x0,-3};
+  \node[font=\tiny\ttfamily, text=warn] at (7.0,1.12) {addi x3,x0,-1024};
+  \node[font=\tiny\ttfamily, text=ink] at (9.0,1.12) {add x4,x1,x2};
+  \node[font=\tiny\ttfamily, text=ink] at (11.0,1.12) {sub x5,x1,x2};
+
+  % clk
+  \node[siglbl] at (-0.25,0.55) {clk};
+  \draw[draw=muted, line width=0.85pt]
+    (0,0.36) \foreach \i in {0,1,2,3,4,5} { -- (2*\i+0.5,0.36) -- (2*\i+0.5,0.74) -- (2*\i+1.5,0.74) -- (2*\i+1.5,0.36) -- (2*\i+2.0,0.36) };
+
+  % rst_n
+  \node[siglbl] at (-0.25,-0.15) {rst\_n};
+  \draw[draw=warn, line width=1.0pt] (0,-0.32) -- (2.0,-0.32);
+  \draw[draw=passgreen, line width=1.0pt] (2.0,-0.32) -- (2.0,0.02) -- (12.0,0.02);
+
+  % RegWEn
+  \node[siglbl, text=ctrlblue] at (-0.25,-0.82) {RegWEn};
+  \draw[draw=warn, line width=1.0pt] (0,-0.98) -- (2.0,-0.98);
+  \node[font=\tiny\ttfamily, text=warn] at (1.0,-0.76) {0 (blocked)};
+  \draw[draw=ctrlblue, line width=1.0pt] (2.0,-0.98) -- (2.0,-0.65) -- (12.0,-0.65);
+  \node[font=\tiny\ttfamily, text=ctrlblue] at (7.0,-0.83) {1 (writes on posedge clk)};
+
+  % pc
+  \node[siglbl] at (-0.25,-1.54) {pc};
+  \foreach \i/\v in {0/0x00, 1/0x00, 2/0x04, 3/0x08, 4/0x0C, 5/0x10} {
+    \draw[bwave] (2*\i+0.07,-1.54) -- (2*\i+0.15,-1.33) -- (2*\i+1.85,-1.33) -- (2*\i+1.93,-1.54)
+                 -- (2*\i+1.85,-1.75) -- (2*\i+0.15,-1.75) -- cycle;
+    \node[valtxt] at (2*\i+1.0,-1.54) {\v};
+  }
+
+  % instr
+  \node[siglbl] at (-0.25,-2.22) {instr};
+  \foreach \i/\v in {0/00508093, 1/00508093, 2/FFD00113, 3/C0000193, 4/00208233, 5/402082B3} {
+    \draw[bwave] (2*\i+0.07,-2.22) -- (2*\i+0.15,-2.01) -- (2*\i+1.85,-2.01) -- (2*\i+1.93,-2.22)
+                 -- (2*\i+1.85,-2.43) -- (2*\i+0.15,-2.43) -- cycle;
+    \node[valtxt] at (2*\i+1.0,-2.22) {\v};
+  }
+
+  % alu_op
+  \node[siglbl, text=ctrlblue] at (-0.25,-2.90) {alu\_op};
+  \foreach \i/\v in {0/ADD (imm), 1/ADD (imm), 2/ADD (imm), 3/ADD (b30=1), 4/ADD (reg), 5/SUB (reg)} {
+    \draw[cwave] (2*\i+0.07,-2.90) -- (2*\i+0.15,-2.69) -- (2*\i+1.85,-2.69) -- (2*\i+1.93,-2.90)
+                 -- (2*\i+1.85,-3.11) -- (2*\i+0.15,-3.11) -- cycle;
+    \node[valtxt, text=ctrlblue] at (2*\i+1.0,-2.90) {\v};
+  }
+
+  % alu_result
+  \node[siglbl, text=passgreen] at (-0.25,-3.58) {alu\_result};
+  \foreach \i/\v in {0/0x00000005, 1/0x00000005, 2/0xFFFFFFFD, 3/0xFFFFFC00, 4/0x00000002, 5/0x00000008} {
+    \draw[gwave] (2*\i+0.07,-3.58) -- (2*\i+0.15,-3.37) -- (2*\i+1.85,-3.37) -- (2*\i+1.93,-3.58)
+                 -- (2*\i+1.85,-3.79) -- (2*\i+0.15,-3.79) -- cycle;
+    \node[valtxt, text=passgreen] at (2*\i+1.0,-3.58) {\v};
+  }
+
+\end{tikzpicture}

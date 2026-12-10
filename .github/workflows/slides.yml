@@ -1,0 +1,45 @@
+# Builds presentation/slides.pdf (`make slides`) whenever presentation/ changes
+# and uploads the rendered PDF as a downloadable workflow artifact.
+name: slides
+on:
+  push:
+    paths:
+      - 'presentation/**'
+      - '.github/workflows/slides.yml'
+      - 'Makefile'
+  pull_request:
+    paths:
+      - 'presentation/**'
+      - '.github/workflows/slides.yml'
+      - 'Makefile'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache Tectonic bundle
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-${{ runner.os }}-v1
+
+      - name: Install Tectonic
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          mv tectonic "$HOME/.local/bin/tectonic"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build slides.pdf
+        run: make slides
+
+      - name: Upload slides.pdf artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: risky-core-slides
+          path: presentation/slides.pdf
+          retention-days: 30

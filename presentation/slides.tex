@@ -1,0 +1,421 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[scaled=0.85]{beramono}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,decorations.pathreplacing,calc}
+
+% --- Colors (names are also used by diagrams/*.tex) ---
+\definecolor{canvas}{HTML}{16181D}
+\definecolor{surface}{HTML}{1F2228}
+\definecolor{rule}{HTML}{3A3F4A}
+\definecolor{ink}{HTML}{EDEDED}
+\definecolor{muted}{HTML}{9AA0AA}
+\definecolor{accent}{HTML}{D8DEE9}
+\definecolor{gold}{HTML}{CFB991}
+\definecolor{ctrlblue}{HTML}{6BA4FF}
+\definecolor{passgreen}{HTML}{4CC38A}
+\definecolor{warn}{HTML}{E06C75}
+
+% --- Plain lecture-style theme ---
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=canvas}
+% Background bleeds 2pt past the page edge so viewers never show a white hairline
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \fill[canvas] (-2pt,-2pt) rectangle ([shift={(2pt,2pt)}]\paperwidth,\paperheight);
+  \end{tikzpicture}}
+\setbeamercolor{normal text}{fg=ink,bg=canvas}
+\setbeamercolor{structure}{fg=gold}
+\setbeamercolor{frametitle}{fg=gold}
+\setbeamercolor{itemize item}{fg=gold}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{itemize/enumerate subbody}{fg=ink}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+\setbeamertemplate{itemize item}[circle]
+\setbeamertemplate{itemize subitem}{--}
+\setbeamersize{text margin left=0.8cm, text margin right=0.8cm}
+
+% Presenter name for the footer: \slideinfo{<unused>}{<presenter>}
+\newcommand{\speakertag}{}
+\newcommand{\slideinfo}[2]{\renewcommand{\speakertag}{#2}}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.45cm}%
+  {\Large\bfseries\insertframetitle}\par
+  \vspace{4pt}{\color{rule}\hrule height 0.5pt}%
+  \vspace{0.45cm}%
+}
+
+\setbeamertemplate{footline}{%
+  \centering{\tiny\color{muted}Varun Sahni \quad Ethan Kratochvil \quad Vikram Ganesh Kumar}\par
+  \vspace{0.3cm}%
+}
+
+\newcommand{\colhead}[1]{{\bfseries\color{gold}#1}\par\vspace{4pt}}
+
+\newcommand{\codeblock}[1]{%
+  \begin{tikzpicture}
+    \node[fill=surface, draw=rule, line width=0.4pt, inner sep=6pt,
+          text=ink, font=\scriptsize\ttfamily, align=left] {#1};
+  \end{tikzpicture}%
+}
+
+% Square photo from assets/<name>.jpg|.png, else a plain box with initials
+\newcommand{\memberphoto}[2]{%
+  \IfFileExists{assets/#1.jpg}{\includegraphics[width=2.4cm,height=2.4cm,keepaspectratio]{assets/#1.jpg}}{%
+  \IfFileExists{assets/#1.png}{\includegraphics[width=2.4cm,height=2.4cm,keepaspectratio]{assets/#1.png}}{%
+    \begin{tikzpicture}
+      \draw[rule, line width=0.6pt] (0,0) rectangle (2.4,2.4);
+      \node[font=\Large, text=muted] at (1.2,1.2) {#2};
+    \end{tikzpicture}}}%
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% 1. Title
+% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \centering
+  \vspace{1.2cm}
+  {\fontsize{34}{38}\selectfont\bfseries\color{gold}\texttt{risky-core}}\\[0.35cm]
+  {\large A Single-Cycle RV32I Core in SystemVerilog}\\[1.1cm]
+  {\normalsize Varun Sahni \quad Ethan Kratochvil \quad Vikram Ganesh Kumar}\\[0.3cm]
+  {\small\color{muted}Purdue SoCET STARS, Chip Design Skills, Group 12}\\[2pt]
+  {\small\color{muted}Fall 2026}\\[0.6cm]
+  {\scriptsize\color{muted}\texttt{github.com/notskamr/risky-core}}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 2. Team
+% ---------------------------------------------------------------------------
+\slideinfo{}{All}
+\begin{frame}{Team}
+  \vspace{0.4cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \centering
+      \memberphoto{varun}{VS}\\[0.3cm]
+      {\bfseries Varun Sahni}\\[2pt]
+      {\small Computer Engineering}\\{\small\color{muted}Sophomore}\\[0.2cm]
+      {\footnotesize\color{muted}ALU, \texttt{alu\_pkg}, CI, core integration}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \memberphoto{ethan}{EK}\\[0.3cm]
+      {\bfseries Ethan Kratochvil}\\[2pt]
+      {\small Computer Engineering}\\{\small\color{muted}Sophomore}\\[0.2cm]
+      {\footnotesize\color{muted}fetch, decode, IMEM, PC}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \memberphoto{vikram}{VG}\\[0.3cm]
+      {\bfseries Vikram Ganesh Kumar}\\[2pt]
+      {\small Computer Engineering}\\{\small\color{muted}Sophomore}\\[0.2cm]
+      {\footnotesize\color{muted}register file, spec, verification}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 3. Overview
+% ---------------------------------------------------------------------------
+\slideinfo{}{Vikram}
+\begin{frame}{Overview}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \colhead{What it is}
+      \begin{itemize}\small\setlength\itemsep{6pt}
+        \item A single-cycle RISC-V (RV32I) core in synthesizable SystemVerilog
+        \item Implements the R-type and I-type subset
+        \item Runs real programs: \texttt{.s} $\to$ \texttt{riscv64-elf-gcc} $\to$ hex
+        \item Self-checking testbenches in CI; targets the Tang Nano 9K FPGA
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \colhead{Why we picked it}
+      \begin{itemize}\small\setlength\itemsep{6pt}
+        \item We wanted to actually build a CPU, not just read the diagram
+        \item Single-cycle keeps scope reasonable (no hazards) but still touches every stage
+        \item Fully open-source flow: Yosys, Verilator, Icarus, nextpnr
+        \item Good preparation for ECE 337 / ECE 362 and SoCET teams
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 4. Design approach
+% ---------------------------------------------------------------------------
+\slideinfo{}{Vikram}
+\begin{frame}{Design Approach}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \colhead{How}
+      \begin{itemize}\small\setlength\itemsep{5pt}
+        \item One module per file (\texttt{rtl/}), one testbench per module (\texttt{tb/})
+        \item Agreed on port widths and a shared \texttt{alu\_pkg} up front (\texttt{docs/spec.md})
+        \item Single \texttt{Makefile}, pinned tool versions, dev container
+        \item All changes through PRs with review and CI
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \colhead{Why}
+      \begin{itemize}\small\setlength\itemsep{5pt}
+        \item Fixed interfaces let the three of us work in parallel
+        \item Pinned tools mean \texttt{make ci} locally matches GitHub Actions
+        \item Lint + reference models catch width/sign bugs early
+      \end{itemize}
+      \vspace{0.3cm}
+      \codeblock{%
+        \begin{tabular}{@{}ll@{}}
+        make fmt-check & \color{muted}\# verible\\
+        make lint      & \color{muted}\# verilator -Wall\\
+        make test      & \color{muted}\# iverilog, all TBs\\
+        make bit       & \color{muted}\# yosys, nextpnr
+        \end{tabular}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 5. Datapath
+% ---------------------------------------------------------------------------
+\slideinfo{}{Varun}
+\begin{frame}{Single-Cycle Datapath}
+  \centering
+  \input{diagrams/datapath.tex}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 6. Encoding & RTL decisions
+% ---------------------------------------------------------------------------
+\slideinfo{}{Ethan}
+\begin{frame}{Instruction Formats and Design Decisions}
+  \centering
+  \input{diagrams/isa_encoding.tex}
+
+  \vspace{0.3cm}
+  \begin{itemize}\small\setlength\itemsep{4pt}
+    \item Decode resolves bit 30, so \texttt{addi} with a negative immediate isn't decoded as \texttt{sub}
+    \item ALU uses only \texttt{b[4:0]} for shifts, so \texttt{imm\_ext} goes straight in for \texttt{slli/srli/srai}
+    \item Register writes gated with \texttt{reg\_wen \&\& rst\_n} so instruction 0 doesn't write during reset
+    \item Register file: combinational read, write on \texttt{posedge clk}
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 7. Division of labor
+% ---------------------------------------------------------------------------
+\slideinfo{}{Ethan}
+\begin{frame}{Division of Labor}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.55\textwidth}
+      \renewcommand{\arraystretch}{1.35}
+      \small
+      \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+        \toprule
+        Member & Modules \\
+        \midrule
+        Varun  & \texttt{alu}, \texttt{alu\_pkg}, CI, \texttt{core} \\
+        Ethan  & \texttt{pc\_reg}, \texttt{imem}, \texttt{imm\_gen}, \texttt{fetch}, \texttt{decode} \\
+        Vikram & \texttt{reg\_file} + testbench, spec \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.3cm}
+      {\small Split follows the datapath stages, so each block could be built and tested on its own.}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \colhead{How it changed}
+      \begin{itemize}\small\setlength\itemsep{5pt}
+        \item Workload stayed roughly even
+        \item Ethan helped bring up the \texttt{reg\_file} PR and formatter flags
+        \item Varun added \texttt{alu\_pkg} mid-project so decode and ALU share one op enum
+        \item \texttt{core.sv} integration was shared
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 8. Timeline
+% ---------------------------------------------------------------------------
+\slideinfo{}{Vikram}
+\begin{frame}{Timeline: Plan vs. Actual}
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Milestone & Planned & Actual \\
+    \midrule
+    Onboarding, CI, spec      & Oct 17 -- Oct 31 & Oct 17 -- Nov 2 \\
+    Core RTL modules          & Oct 31 -- Nov 15 & Oct 31 -- early Dec \\
+    Integration + R/I sim     & Nov 15 -- Nov 23 & Nov 28 -- Dec 9 \\
+    Loads + FPGA bring-up     & Nov 23 -- Nov 30 & not started (stretch) \\
+    Presentation + report     & Nov 30 -- Dec 18 & in progress \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4cm}
+  \raggedright
+  \begin{itemize}\small\setlength\itemsep{3pt}
+    \item Tooling and CI took longer in October, but made every later PR faster
+    \item Modules slipped about two weeks: the \texttt{alu\_pkg} change and more thorough testbenches
+    \item The Nov 24--30 buffer went into \texttt{core.sv} integration and \texttt{core\_tb}
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 9. Results
+% ---------------------------------------------------------------------------
+\slideinfo{}{Varun}
+\begin{frame}{Results}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \colhead{Status}
+      \renewcommand{\arraystretch}{1.25}
+      \small
+      \begin{tabular}{@{}llr@{}}
+        \toprule
+        Part & Coverage & Status \\
+        \midrule
+        R-type ALU & 10 / 10 & \color{passgreen}done \\
+        I-type ALU & 9 / 9 & \color{passgreen}done \\
+        Fetch, RegFile, Core & & \color{passgreen}done \\
+        FPGA flow (\texttt{blinky}) & 232.5 MHz & \color{passgreen}pass \\
+        \texttt{core} synthesis & Yosys + slang & \color{passgreen}pass \\
+        Loads & 0 / 5 & \color{warn}stretch \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \colhead{Verification}
+      \begin{itemize}\small\setlength\itemsep{5pt}
+        \item \texttt{verilator -Wall} clean on all RTL
+        \item Testbenches compute expected values independently of the RTL
+        \item \texttt{alu\_tb}: corner cases + 10,000 random ops
+        \item \texttt{core\_tb}: checks PC, ALU result and all 32 registers every cycle; 37 directed + 200 random instructions
+        \item All 7 testbenches pass in CI
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 10. Demo: waveform + CI
+% ---------------------------------------------------------------------------
+\slideinfo{}{Ethan}
+\begin{frame}{Demo: Simulation}
+  \centering
+  \input{diagrams/waveform.tex}
+
+  \vspace{0.2cm}
+  \raggedright
+  \begin{itemize}\small\setlength\itemsep{3pt}
+    \item No register write while \texttt{rst\_n=0}
+    \item \texttt{0xC0000193} (\texttt{addi x3, x0, -1024}) still decodes as ADD
+    \item \texttt{add}/\texttt{sub} read the new \texttt{x1=5}, \texttt{x2=-3} and give 2 and 8
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 11. Demo: programs
+% ---------------------------------------------------------------------------
+\slideinfo{}{Varun}
+\begin{frame}{Demo: Test Programs}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.36\textwidth}
+      \colhead{Fibonacci and \texttt{abs(x)}}
+      \codeblock{%
+        \color{muted}\# fibonacci\\
+        addi x1, x0, 1\\
+        addi x2, x0, 1\\
+        add  x3, x1, x2  \color{muted}\# 2,3,5,8...\\[4pt]
+        \color{muted}\# branchless abs(-27)\\
+        addi x1, x0, -27\\
+        srai x2, x1, 31  \color{muted}\# -1\\
+        xor  x3, x1, x2\\
+        sub  x4, x3, x2  \color{muted}\# 27
+      }
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \colhead{\texttt{xorshift32} random numbers}
+      \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.42\textwidth}
+          \codeblock{%
+            slli x2, x1, 13\\
+            xor  x1, x1, x2\\
+            srli x2, x1, 17\\
+            xor  x1, x1, x2\\
+            slli x2, x1, 5\\
+            xor  x1, x1, x2\\
+            srli x3, x1, 26
+          }
+        \end{column}
+        \begin{column}{0.55\textwidth}
+          \renewcommand{\arraystretch}{1.1}
+          {\scriptsize\ttfamily
+            \begin{tabular}{@{}crr@{}}
+              \toprule
+              step & x1 & x3 \\
+              \midrule
+              1 & 0x00042021 & 0  \\
+              2 & 0x04080601 & 1  \\
+              3 & 0x9DCCA8C5 & 39 \\
+              4 & 0x1255994F & 4  \\
+              5 & 0x8EF917D1 & 35 \\
+              6 & 0x2C6F5BD0 & 11 \\
+              \bottomrule
+            \end{tabular}
+          }
+        \end{column}
+      \end{columns}
+      \vspace{0.25cm}
+      {\footnotesize \texttt{srli x3, x1, 26} keeps the top 6 bits, giving a value in $[0, 63]$ for 6 LEDs without a divider.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 12. Reflection
+% ---------------------------------------------------------------------------
+\slideinfo{}{All}
+\begin{frame}{Reflection}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \colhead{What we learned}
+      \begin{itemize}\small\setlength\itemsep{5pt}
+        \item Thinking in combinational vs.\ registered logic
+        \item Writing the testbench first pays off: it caught the bit-30 \texttt{addi} bug and the reset-write bug
+        \item Working on hardware with Git, PRs and CI
+        \item Useful background for ECE 337 and ECE 362
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \colhead{Would we do it differently?}
+      \begin{itemize}\small\setlength\itemsep{5pt}
+        \item Not really. It was a good-sized first project that covered RTL, simulation and FPGA
+        \item Next steps:
+          \begin{itemize}\setlength\itemsep{2pt}
+            \item Loads and \texttt{data\_mem}
+            \item Stores, branches, jumps (full RV32I)
+            \item 5-stage pipeline with forwarding
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

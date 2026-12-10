@@ -1,0 +1,28 @@
+% R-type and I-type encodings, 0.4 cm per bit. Drawn at 1:1, no scaling.
+\begin{tikzpicture}[
+    fld/.style={draw=ink, line width=0.6pt, minimum height=0.6cm, anchor=west,
+                font=\footnotesize\ttfamily, text=ink, inner sep=0pt},
+    bit/.style={font=\tiny\ttfamily, text=muted, inner sep=1pt},
+    fmt/.style={font=\footnotesize\bfseries, text=ink, anchor=east},
+  ]
+  % bit positions above the R-type row
+  \foreach \x/\b/\a in {0/31/west, 2.8/25/east, 2.8/24/west, 4.8/20/east, 4.8/19/west,
+                        6.8/15/east, 6.8/14/west, 8.0/12/east, 8.0/11/west,
+                        10.0/7/east, 10.0/6/west, 12.8/0/east}
+    \node[bit, anchor=south \a] at (\x,1.3) {\b};
+
+  \node[fmt] at (-0.2,1.0) {R-type};
+  \node[fld, minimum width=2.8cm] at (0.0,1.0) {funct7};
+  \node[fld, minimum width=2.0cm] at (2.8,1.0) {rs2};
+  \node[fld, minimum width=2.0cm] at (4.8,1.0) {rs1};
+  \node[fld, minimum width=1.2cm] at (6.8,1.0) {funct3};
+  \node[fld, minimum width=2.0cm] at (8.0,1.0) {rd};
+  \node[fld, minimum width=2.8cm] at (10.0,1.0) {0110011};
+
+  \node[fmt] at (-0.2,0.2) {I-type};
+  \node[fld, minimum width=4.8cm] at (0.0,0.2) {imm[11:0]};
+  \node[fld, minimum width=2.0cm] at (4.8,0.2) {rs1};
+  \node[fld, minimum width=1.2cm] at (6.8,0.2) {funct3};
+  \node[fld, minimum width=2.0cm] at (8.0,0.2) {rd};
+  \node[fld, minimum width=2.8cm] at (10.0,0.2) {0010011};
+\end{tikzpicture}

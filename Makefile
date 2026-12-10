@@ -31,6 +31,7 @@ help:
 	@echo "  make prog  TOP=blinky   load onto the board (until power-off)"
 	@echo "  make flash TOP=blinky   write to the board's flash (survives power-off)"
 	@echo "  make ci                 everything CI checks, locally"
+	@echo "  make slides             build presentation/slides.pdf (needs tectonic)"
 
 setup:
 	./setup/install-tools.sh
@@ -117,7 +118,13 @@ BOARD_TOP ?= blinky
 ci: fmt-check lint test
 	$(MAKE) bit TOP=$(BOARD_TOP)
 
+# ---- presentation -----------------------------------------------------------
+presentation/slides.pdf: presentation/slides.tex $(wildcard presentation/diagrams/*.tex) $(wildcard presentation/assets/*)
+	cd presentation && tectonic slides.tex
+
+slides: presentation/slides.pdf
+
 clean:
 	rm -rf build
 
-.PHONY: help setup check-tools sim test wave serve lint fmt fmt-check hex bit prog flash ci clean
+.PHONY: help setup check-tools sim test wave serve lint fmt fmt-check hex bit prog flash ci slides clean
