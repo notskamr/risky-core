@@ -4,7 +4,6 @@ module decode_tb;
   import alu_pkg::*;
 
   logic        clk = 1'b0;
-  logic        rst_n = 1'b1;
   logic [31:0] instr = '0;
   logic [31:0] wdata = '0;
   logic [31:0] rdata1, rdata2, imm_ext;
@@ -51,11 +50,6 @@ module decode_tb;
   initial begin
     $dumpfile("build/decode_tb.vcd");
     $dumpvars(0, decode_tb);
-
-    // reg file reset, writeback, x0, and reg_wen
-    rst_n = 1'b0;
-    @(negedge clk);
-    rst_n = 1'b1;
 
     instr = make_i(12'd0, 5'd0, 3'b000, 5'd1);  // write x1
     wdata = 32'hDEAD_BEEF;
