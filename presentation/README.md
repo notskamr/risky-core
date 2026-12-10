@@ -10,6 +10,8 @@ make slides   # from the repo root
 
 Outputs `presentation/slides.pdf`.
 
+On merges to `main`, `.github/workflows/slides.yml` publishes the built deck to GitHub Pages at `https://notskamr.github.io/risky-core/slides.pdf`.
+
 ## Adding teammate photos
 
 Drop square-ish photos into `presentation/assets/`:
